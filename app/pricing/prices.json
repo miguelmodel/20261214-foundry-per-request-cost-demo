@@ -1,0 +1,78 @@
+{
+  "source": "Azure Retail Prices API (https://prices.azure.com/api/retail/prices)",
+  "pricing_page": "https://azure.microsoft.com/pricing/details/azure-openai/",
+  "region": "northcentralus",
+  "deployment_type": "Global",
+  "processing_tier": "Standard",
+  "currency": "USD",
+  "unit": "per 1M tokens",
+  "retrieved_at": "2026-12-15T02:49:34+00:00",
+  "version": "2026-12-15",
+  "long_context_threshold_tokens": 272000,
+  "models": {
+    "gpt-6.1-sol": {
+      "short": {
+        "cached_input": 0.1,
+        "cache_write_12h": 5.0,
+        "cache_write_30m": 2.5,
+        "output": 10.0,
+        "input": 2.0
+      },
+      "long": {
+        "input": 4.0,
+        "cached_input": 0.2,
+        "cache_write_12h": 10.0,
+        "output": 15.0,
+        "cache_write_30m": 5.0
+      },
+      "meters": {
+        "short": {
+          "cached_input": "6.1-sol ShortCo Cd Inp Std Gl 1M Tokens",
+          "cache_write_12h": "61sol ShCo Cd Wr 12hr Gl 1M Tokens",
+          "cache_write_30m": "6.1-sol ShortCo Cd Wr Std Gl 1M Tokens",
+          "output": "6.1-sol ShortCo Opt Std Gl 1M Tokens",
+          "input": "6.1-sol ShortCo Inp Std Gl 1M Tokens"
+        },
+        "long": {
+          "input": "6.1-sol LongCo Inp Std Gl 1M Tokens",
+          "cached_input": "6.1-sol LongCo Cd Inp Std Gl 1M Tokens",
+          "cache_write_12h": "61sol LoCo Cd Wr 12hr Gl 1M Tokens",
+          "output": "6.1-sol LongCo Opt Std Gl 1M Tokens",
+          "cache_write_30m": "6.1-sol LongCo Cd Wr Std Gl 1M Tokens"
+        }
+      }
+    },
+    "gpt-6.1-terra": {
+      "short": {
+        "output": 5.0,
+        "cache_write_30m": 1.25,
+        "cached_input": 0.05,
+        "input": 1.0,
+        "cache_write_12h": 2.5
+      },
+      "long": {
+        "cache_write_12h": 5.0,
+        "input": 2.0,
+        "cache_write_30m": 2.5,
+        "cached_input": 0.1,
+        "output": 7.5
+      },
+      "meters": {
+        "short": {
+          "output": "61 terra ShortCo Opt std Gl 1M Tokens",
+          "cache_write_30m": "61 terra ShortCo Cd Wr Std Gl 1M Tokens",
+          "cached_input": "61 terra ShortCo Cd Inp Std Gl 1M Tokens",
+          "input": "61 terra ShortCo Inp Std Gl 1M Tokens",
+          "cache_write_12h": "61terra ShCo Cd Wr 12hr Gl 1M Tokens"
+        },
+        "long": {
+          "cache_write_12h": "61terra LoCo Cd Wr 12hr Gl 1M Tokens",
+          "input": "61 terra LongCo Inp Std Gl 1M Tokens",
+          "cache_write_30m": "61 terra LongCo Cd Wr Std Gl 1M Tokens",
+          "cached_input": "61 terra LongCo Cd Inp Std Gl 1M Tokens",
+          "output": "61 terra LongCo Opt std Gl 1M Tokens"
+        }
+      }
+    }
+  }
+}

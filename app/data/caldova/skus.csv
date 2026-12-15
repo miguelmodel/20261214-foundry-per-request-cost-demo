@@ -1,0 +1,16 @@
+sku,description,family,unit_cost_usd,unit_price_usd,key_supplier,lead_time_days,safety_stock_units,on_hand_CHI,on_hand_DAL,on_hand_RNO,avg_weekly_demand_units
+CAL-THX-100,Thermo Lite smart thermostat,Thermostats,38.50,129,SUP-12,70,900,1200,640,410,520
+CAL-THX-200,Thermo Pro smart thermostat (e-ink),Thermostats,61.20,219,SUP-04,48,700,380,260,150,430
+CAL-THX-300,Thermo Pro Max (LCD + voice),Thermostats,88.00,299,SUP-02,55,400,510,330,290,210
+CAL-SNS-010,Room sensor (temperature + humidity),Sensors,7.80,39,SUP-01,42,2500,3100,2200,1900,1300
+CAL-SNS-020,Room sensor 2-pack,Sensors,14.90,69,SUP-07,45,1200,900,450,380,640
+CAL-SNS-030,Window/door contact sensor,Sensors,5.10,29,SUP-10,40,1500,2600,1800,1400,700
+CAL-AIR-400,Breathe 400 air purifier,Air purifiers,72.00,249,SUP-05,62,500,300,410,180,380
+CAL-AIR-600,Breathe 600 air purifier,Air purifiers,104.00,349,SUP-05,62,350,240,120,95,260
+CAL-FLT-400,HEPA filter for Breathe 400,Filters,9.50,39,SUP-06,10,2000,2400,2100,1600,1700
+CAL-FLT-600,HEPA + carbon filter for Breathe 600,Filters,13.20,54,SUP-06,10,1400,1500,900,700,1200
+CAL-HUM-200,Mist 200 room humidifier,Humidifiers,41.00,139,SUP-03,18,600,820,960,300,540
+CAL-HUM-500,Mist 500 whole-home humidifier,Humidifiers,156.00,449,SUP-11,21,150,210,140,60,95
+CAL-BAT-050,Backup battery pack for Thermo Pro,Accessories,11.40,45,SUP-08,50,800,640,500,380,520
+CAL-HUB-100,Home Hub (Thread border router),Hubs,29.80,99,SUP-10,40,700,900,520,480,610
+CAL-PCK-001,Holiday retail gift box,Packaging,1.10,0,SUP-09,35,5000,6200,3100,2800,4100

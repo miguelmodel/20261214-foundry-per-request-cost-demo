@@ -1,0 +1,13 @@
+supplier_id,name,country,category,on_time_pct_90d,defect_ppm,avg_lead_time_days,lead_time_std_days,annual_spend_usd,notes
+SUP-01,Nordwind Sensors GmbH,Germany,Humidity and temperature sensors,96.2,180,42,3,4200000,Dual-sourced with SUP-07
+SUP-02,Shenzhen Lumatek Electronics,China,PCB assemblies,88.4,420,55,9,9800000,Ships via Long Beach; capacity tight in Q1 2027
+SUP-03,Monterrey Plasticos SA,Mexico,Injection-molded housings,93.1,260,18,2,3100000,Truck to Dallas DC via Laredo
+SUP-04,Hanbit Display Co.,South Korea,E-ink and LCD displays,91.7,150,48,5,5600000,Sole source for CAL-THX-200 display
+SUP-05,Vellore Motors Pvt Ltd,India,Brushless fan motors,84.9,610,62,12,4400000,On probation since Oct 2026
+SUP-06,Great Lakes Filtration Inc.,USA (Ohio),HEPA and carbon filters,97.8,90,10,1,2700000,Rail to Chicago DC
+SUP-07,Taoyuan Precision Sensors,Taiwan,Humidity and temperature sensors,90.5,240,45,6,1900000,Backup source for SUP-01
+SUP-08,Lombardia Batteries SpA,Italy,Li-ion battery packs,89.3,310,50,7,3300000,Hazmat shipping (UN3480)
+SUP-09,Pacific Rim Packaging,Vietnam,Retail packaging,95.0,70,35,4,1200000,Ships via Long Beach
+SUP-10,Ostrava Wireless s.r.o.,Czechia,Wi-Fi and Thread radio modules,92.6,130,40,4,6100000,New firmware revision due Jan 2027
+SUP-11,Quebec Thermal Components,Canada,Heat exchangers,94.4,200,21,3,2200000,Truck to Chicago DC
+SUP-12,Penang Microcontrollers Sdn Bhd,Malaysia,Microcontrollers (MCUs),86.7,90,70,14,7400000,Allocation at 80% of requested volume through Feb 2027

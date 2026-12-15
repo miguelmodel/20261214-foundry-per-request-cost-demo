@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Caldova · Per-request cost demo (Microsoft Foundry)</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">C</div>
+      <div>
+        <div class="title">Caldova Supply Chain Copilot</div>
+        <div class="subtitle">Per-request cost estimation with <b>Microsoft Foundry only</b> (no APIM) · <span id="foundry-meta"></span></div>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="live" role="tab">Live demo</button>
+      <button class="tab" data-tab="ledger" role="tab">Request ledger</button>
+      <button class="tab" data-tab="foundry" role="tab">Foundry check</button>
+      <button class="tab" data-tab="how" role="tab">How it works</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- LIVE DEMO -->
+    <section id="tab-live" class="tab-panel active">
+      <div class="live-grid">
+        <aside class="card controls">
+          <h3>1 · Pick a model</h3>
+          <div id="model-picker" class="model-picker"></div>
+
+          <h3>2 · Reasoning effort</h3>
+          <div id="effort-picker" class="segmented"></div>
+          <p class="hint">Higher effort → more reasoning tokens. They're billed as <b>output</b>.</p>
+
+          <h3>Prompt cache TTL</h3>
+          <div id="ttl-picker" class="segmented"></div>
+          <p class="hint">The Caldova data (~3.4K tokens) is a cached prefix. The first call <b>writes</b> it (30-min or 12-hour rate); later calls <b>read</b> it at the cached-input rate.</p>
+
+          <h3>3 · Pick a Caldova prompt</h3>
+          <div id="prompt-list" class="prompt-list"></div>
+          <details class="custom">
+            <summary>…or write your own prompt</summary>
+            <textarea id="custom-prompt" rows="3" placeholder="Ask anything about Caldova's suppliers, inventory, POs or shipments"></textarea>
+          </details>
+
+          <div class="actions">
+            <button id="run-btn" class="primary">▶ Run request</button>
+            <div class="batch">
+              <button id="run-all-btn" class="secondary">Run all prompts</button>
+              <select id="run-all-scope" aria-label="Run all scope">
+                <option value="current">on selected model</option>
+                <option value="both">on both models</option>
+              </select>
+            </div>
+            <div id="batch-progress" class="batch-progress"></div>
+          </div>
+        </aside>
+
+        <section class="card response">
+          <div class="response-head">
+            <div>
+              <div id="resp-title" class="resp-title">Pick a model and a prompt, then select Run</div>
+              <div id="resp-meta" class="resp-meta"></div>
+            </div>
+            <span id="resp-status" class="chip idle">Idle</span>
+          </div>
+          <div id="resp-body" class="resp-body"><p class="placeholder">The model's answer streams here. The cost of the request is calculated on the right, in real time.</p></div>
+        </section>
+
+        <aside class="card formula">
+          <div class="formula-head">
+            <h3>This request · live cost formula</h3>
+            <span id="cost-mode" class="chip idle">waiting</span>
+          </div>
+          <div class="big-cost"><span id="cost-total">$0.000000</span><small id="cost-sub">USD</small></div>
+          <table class="formula-table">
+            <thead><tr><th>Token category</th><th class="num">Tokens</th><th class="num">× Price / 1M</th><th class="num">= Cost</th></tr></thead>
+            <tbody id="formula-rows"></tbody>
+            <tfoot>
+              <tr id="reasoning-row"><td colspan="4" class="reasoning">Reasoning tokens: <b id="reasoning-tokens">–</b> <span class="muted">(already inside output, not added again)</span></td></tr>
+              <tr class="total-row"><td>Total</td><td class="num" id="tokens-total">0</td><td></td><td class="num" id="formula-total">$0.000000</td></tr>
+            </tfoot>
+          </table>
+          <div class="formula-text" id="formula-text">cost = Σ (tokens × list price per 1M) ÷ 1,000,000</div>
+          <div class="price-source" id="price-source"></div>
+          <details class="raw">
+            <summary>Raw <code>usage</code> object returned by Foundry</summary>
+            <pre id="raw-usage">–</pre>
+          </details>
+
+          <div class="session-mini">
+            <h3>Session so far</h3>
+            <div class="kpis">
+              <div class="kpi"><div class="kpi-value" id="s-total">$0.000000</div><div class="kpi-label">total cost</div></div>
+              <div class="kpi"><div class="kpi-value" id="s-count">0</div><div class="kpi-label">requests</div></div>
+              <div class="kpi"><div class="kpi-value" id="s-avg">$0.000000</div><div class="kpi-label">avg / request</div></div>
+            </div>
+            <div id="s-models" class="s-models"></div>
+            <svg id="s-chart" class="chart" viewBox="0 0 320 90" preserveAspectRatio="none"></svg>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- LEDGER -->
+    <section id="tab-ledger" class="tab-panel">
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <h2>Request ledger</h2>
+            <p class="muted">Every request, its token usage per category and its calculated cost. Totals add up line by line.</p>
+          </div>
+          <div class="ledger-actions">
+            <select id="ledger-scope" aria-label="Ledger scope">
+              <option value="session">This session</option>
+              <option value="all">All logged requests (runs/ledger.jsonl)</option>
+            </select>
+            <button id="reset-session" class="secondary">Start a new session</button>
+          </div>
+        </div>
+        <div class="kpis wide" id="ledger-kpis"></div>
+        <div class="ledger-charts">
+          <div><h4>Cumulative cost across requests</h4><svg id="ledger-chart" class="chart big" viewBox="0 0 640 180" preserveAspectRatio="none"></svg></div>
+          <div><h4>Where the money went (by token category)</h4><div id="ledger-categories"></div></div>
+        </div>
+        <div class="table-wrap">
+          <table class="ledger-table">
+            <thead>
+              <tr><th>#</th><th>Time (UTC)</th><th>Model</th><th>Effort · cache TTL</th><th>Prompt</th><th class="num">Uncached in</th><th class="num">Cached in</th><th class="num">Cache write</th><th class="num">Output</th><th class="num">↳ reasoning</th><th class="num">Cost (USD)</th><th class="num">Cumulative</th><th class="num">Latency</th></tr>
+            </thead>
+            <tbody id="ledger-rows"></tbody>
+            <tfoot id="ledger-foot"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOUNDRY CHECK -->
+    <section id="tab-foundry" class="tab-panel">
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <h2>Does it add up? App estimate vs. Foundry</h2>
+            <p class="muted">Compares every request the app logged (all sessions, in <code>runs/ledger.jsonl</code>) with what Microsoft Foundry and Azure report for the same deployments and time window.</p>
+          </div>
+          <button id="refresh-check" class="primary">↻ Refresh from Azure</button>
+        </div>
+        <div id="check-window" class="muted"></div>
+        <div id="check-summary" class="check-summary"></div>
+      </div>
+      <div class="card hero-check">
+        <h3>① Per request · app estimate vs. Foundry cost control <span class="chip soft">real time · preview</span></h3>
+        <p class="muted">A track-only Foundry cost control covers both deployments. For every request it records Foundry's own <code>callCost</code> and a running total in Application Insights (<code>costControl.audit</code> events). Each row pairs one app request with Foundry's record of the same call.</p>
+        <div id="check-cc"></div>
+      </div>
+      <div class="check-grid">
+        <div class="card"><h3>② Token usage · Azure Monitor <span class="chip soft">minutes</span></h3><p class="muted">Project metrics <code>AgentModelUncachedInputTokens</code>, <code>…CacheReadTokens</code>, <code>…CacheWriteTokens</code>, <code>…OutputTokens</code>, split by deployment.</p><div id="check-tokens"></div></div>
+        <div class="card"><h3>③ Cost · Foundry estimated cost metric <span class="chip soft">minutes</span></h3><p class="muted">Foundry's own per-deployment estimate (<code>AgentModelEstimatedCost</code>) vs. the app's sum of per-request costs.</p><div id="check-cost"></div></div>
+      </div>
+      <div class="card"><h3>④ Billed cost · Azure Cost Management <span class="chip soft">8–24 h</span></h3><p class="muted">The source of record. Cost appears 8 to 24 hours after usage, by meter and day. Only the Foundry resource is included (not Application Insights or Log Analytics).</p><div id="check-billed"></div></div>
+      <div class="card notes">
+        <h3>Why numbers can differ</h3>
+        <ul>
+          <li><b>Timing:</b> tokens reach Azure Monitor within minutes; billed cost arrives 8–24 hours later.</li>
+          <li><b>Prices:</b> the app uses <b>public list prices</b>. Billing and cost controls use the prices in your Azure agreement, which can be lower.</li>
+          <li><b>Scope:</b> only requests the app sent are in the ledger. Calls from the Foundry playground or other apps add usage the app can't see.</li>
+          <li><b>Failed requests</b> aren't billed. The app logs them with no cost.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="tab-how" class="tab-panel">
+      <iframe src="/how-it-works" class="how-frame" title="How it works"></iframe>
+      <div class="card">
+        <h2>Public price table used by the app</h2>
+        <p class="muted" id="price-meta"></p>
+        <div id="price-tables" class="price-tables"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

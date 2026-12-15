@@ -1,0 +1,51 @@
+[
+  {
+    "id": "quick-lookup",
+    "title": "Quick stock lookup",
+    "category": "Lookup",
+    "description": "One-sentence answer. The cheapest request in the set.",
+    "prompt": "How many CAL-THX-200 units are on hand across all DCs, and when does the next purchase order for it arrive? Answer in one sentence."
+  },
+  {
+    "id": "late-shipments",
+    "title": "Late-shipment risk",
+    "category": "Risk",
+    "description": "Ranks inbound shipments by stockout and revenue risk.",
+    "prompt": "Which inbound shipments are at risk of arriving too late to cover demand in the next 3 weeks? For each one, estimate which SKUs and DCs could stock out and the revenue at risk. Give a ranked table, then 3 recommended actions."
+  },
+  {
+    "id": "reorder",
+    "title": "Reorder recommendations",
+    "category": "Planning",
+    "description": "SKUs that will fall below safety stock, with order quantities.",
+    "prompt": "Which SKUs will fall below safety stock in the next 4 weeks, network-wide, after counting inbound POs and the demand forecast? Recommend a reorder quantity for each and say whether to expedite. Show a table and keep explanations short."
+  },
+  {
+    "id": "supplier-scorecard",
+    "title": "Supplier risk scorecard",
+    "category": "Suppliers",
+    "description": "Ranks all 12 suppliers by risk with mitigations.",
+    "prompt": "Build a supplier risk scorecard that ranks all 12 suppliers using on-time %, defect ppm, lead-time variability and single-source exposure. Show a table, then flag the top 3 risks with one mitigation each."
+  },
+  {
+    "id": "port-disruption",
+    "title": "Long Beach slowdown scenario",
+    "category": "Scenario",
+    "description": "What-if analysis with mitigation options and rough costs.",
+    "prompt": "Scenario: the Port of Long Beach slows down for 5 days starting 2026-12-21, adding 5 days to every shipment entering there. Which POs, SKUs and DCs are affected, what revenue is at risk, and which mitigations (reroute, air freight, inter-DC transfer) do you recommend? Include rough costs."
+  },
+  {
+    "id": "coo-brief",
+    "title": "COO weekly brief",
+    "category": "Executive",
+    "description": "A 150-word summary for leadership.",
+    "prompt": "Write a weekly supply chain brief for Caldova's COO in about 150 words: the top 3 risks, the top 3 actions, and one metric to watch next week."
+  },
+  {
+    "id": "supplier-email",
+    "title": "Supplier escalation email",
+    "category": "Communication",
+    "description": "Drafts an escalation to the worst-performing supplier.",
+    "prompt": "Draft a firm but professional escalation email to Vellore Motors (SUP-05) about the delayed Breathe 400 and Breathe 600 orders. Reference the PO and shipment IDs, the business impact, and ask for a recovery plan with dates."
+  }
+]

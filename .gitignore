@@ -1,0 +1,33 @@
+# --- Local secrets and environment-specific values (never commit) ---
+.env
+.env.*
+!.env.example
+*.local.bicepparam
+.azure/
+
+# --- Personal working notes (contain subscription details) ---
+initial_promp.md
+Azure_OpenAI_Foundry_Per_Request_Cost.md
+
+# --- Demo run data (request ledger, reconcile reports) ---
+runs/
+
+# --- Python ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# --- Tooling / OS ---
+.playwright-mcp/
+playwright-report/
+test-results/
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+infra/*.json

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How it works · Per-request cost with Microsoft Foundry (no APIM)</title>
+<style>
+  :root { --ink:#1b2430; --muted:#5c6b7a; --line:#d9e1ea; --accent:#0f7b8a; --sol:#6b4fd8; --terra:#d9822b; --in:#2b6cb0; --cached:#38a169; --cw:#805ad5; --out:#dd6b20; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Segoe UI",system-ui,sans-serif; color:var(--ink); background:#f4f6f9; }
+  .page { max-width: 1180px; margin: 0 auto; padding: 24px; }
+  section.figure { background:#fff; border:1px solid var(--line); border-radius:16px; padding:28px 32px; margin-bottom:24px; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  .lead { color:var(--muted); margin:0 0 22px; font-size:15px; }
+  .flow { display:grid; grid-template-columns: 1fr 70px 1.25fr; align-items:stretch; gap:0; }
+  .box { border:2px solid var(--line); border-radius:14px; padding:16px; background:#fff; position:relative; }
+  .box h3 { margin:0 0 6px; font-size:16px; }
+  .box p, .box li { font-size:13px; color:var(--muted); margin:4px 0; }
+  .box ul { margin:6px 0 0; padding-left:18px; }
+  .box.app { border-color:var(--accent); background:#f0fafb; }
+  .box.foundry { border-color:#2f5fd0; background:#f3f6fe; }
+  .tag { display:inline-block; font-size:11px; font-weight:600; padding:2px 8px; border-radius:999px; background:#e6edf5; color:#33475b; margin-right:4px; }
+  .tag.sol { background:var(--sol); color:#fff; } .tag.terra { background:var(--terra); color:#fff; }
+  .arrows { display:flex; flex-direction:column; justify-content:center; gap:18px; align-items:center; font-size:11px; color:var(--muted); text-align:center; }
+  .arrow { width:100%; height:2px; background:var(--ink); position:relative; }
+  .arrow.right::after { content:""; position:absolute; right:-1px; top:-5px; border-left:9px solid var(--ink); border-top:6px solid transparent; border-bottom:6px solid transparent; }
+  .arrow.left::before { content:""; position:absolute; left:-1px; top:-5px; border-right:9px solid var(--ink); border-top:6px solid transparent; border-bottom:6px solid transparent; }
+  .steps { display:grid; grid-template-columns: repeat(4, 1fr); gap:12px; margin-top:18px; }
+  .step { border:1px solid var(--line); border-radius:12px; padding:12px; background:#fbfcfd; }
+  .step b.n { display:inline-grid; place-items:center; width:22px; height:22px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; margin-right:6px; }
+  .step div { font-size:12.5px; color:var(--muted); margin-top:6px; line-height:1.45; }
+  .validate { margin-top:18px; border-top:1px dashed var(--line); padding-top:16px; }
+  .validate h3 { margin:0 0 10px; font-size:15px; }
+  .vgrid { display:grid; grid-template-columns: repeat(4, 1fr); gap:12px; }
+  .v { border-radius:12px; padding:12px; background:#fff; border:1px solid var(--line); }
+  .v .when { font-size:11px; font-weight:700; color:var(--accent); text-transform:uppercase; letter-spacing:.04em; }
+  .v .what { font-weight:600; font-size:13.5px; margin:4px 0; }
+  .v .how { font-size:12px; color:var(--muted); }
+  code { font-family:"Cascadia Code",Consolas,monospace; font-size:12px; background:#eef2f6; padding:1px 5px; border-radius:4px; }
+  .formula { font-family:"Cascadia Code",Consolas,monospace; font-size:19px; line-height:1.9; background:#0d2b36; color:#e6f6f9; border-radius:14px; padding:20px 26px; }
+  .formula .t-in { color:#90cdf4; } .formula .t-cached { color:#9ae6b4; } .formula .t-cw { color:#d6bcfa; } .formula .t-out { color:#fbd38d; }
+  .formula .dim { color:#8fb3bd; font-size:14px; }
+  .defs { display:grid; grid-template-columns: repeat(2, 1fr); gap:10px 24px; margin:18px 0; font-size:13.5px; }
+  .defs div { padding-left:12px; border-left:4px solid var(--line); }
+  .defs .in { border-color:var(--in); } .defs .cached { border-color:var(--cached); } .defs .cw { border-color:var(--cw); } .defs .out { border-color:var(--out); }
+  .example { display:grid; grid-template-columns: 1.3fr 1fr; gap:20px; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { border-bottom:1px solid var(--line); padding:6px 8px; text-align:left; }
+  th { background:#f6f8fa; font-size:12px; color:var(--muted); }
+  td.num, th.num { text-align:right; font-family:"Cascadia Code",Consolas,monospace; }
+  tr.total td { font-weight:700; border-top:2px solid var(--ink); border-bottom:0; }
+  .note { font-size:12px; color:var(--muted); margin-top:8px; }
+  h2 { font-size:15px; margin:0 0 8px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<section class="figure" id="architecture">
+  <h1>Cost of every request, calculated by the app, with Microsoft Foundry only</h1>
+  <p class="lead">No API Management or other gateway. Foundry returns token counts in <code>usage</code>; the app multiplies them by public list prices.</p>
+
+  <div class="flow">
+    <div class="box app">
+      <h3>Caldova web app (runs locally)</h3>
+      <p>Python FastAPI + HTML/JS</p>
+      <ul>
+        <li>Model picker, reasoning effort, Caldova supply-chain prompts</li>
+        <li><b>Cost engine</b>: <code>usage</code> × price table</li>
+        <li>Per-request formula, session ledger, Foundry check</li>
+      </ul>
+      <p style="margin-top:10px"><span class="tag">Price table</span> Azure Retail Prices API (public) → <code>prices.json</code></p>
+    </div>
+    <div class="arrows">
+      <div>① Responses API<br/>+ Entra ID token</div>
+      <div class="arrow right"></div>
+      <div class="arrow left"></div>
+      <div>② answer stream<br/>+ <code>usage</code></div>
+    </div>
+    <div class="box foundry">
+      <h3>Microsoft Foundry resource · North Central US</h3>
+      <p>Project <code>caldova-supply-chain</code> · project endpoint <code>…/api/projects/&lt;project&gt;/openai/v1</code></p>
+      <p style="margin-top:8px"><span class="tag sol">gpt-6.1-sol</span><span class="tag terra">gpt-6.1-terra</span> Global Standard deployments</p>
+      <p style="margin-top:8px"><code>usage</code> = input_tokens (cached_tokens, cache_write_tokens) · output_tokens (reasoning_tokens)</p>
+      <p>Local keys off (Entra ID only) · Application Insights linked for cost controls</p>
+    </div>
+  </div>
+
+  <div class="steps">
+    <div class="step"><b class="n">1</b><b>Send</b><div>The app calls the deployment with the Responses API. The Caldova data is a fixed prompt prefix, so Foundry can cache it.</div></div>
+    <div class="step"><b class="n">2</b><b>Stream</b><div>While text streams, the app shows a live estimate. When the response completes, Foundry returns the exact <code>usage</code>.</div></div>
+    <div class="step"><b class="n">3</b><b>Price</b><div>Tokens per category × list price per 1M tokens (Global Standard). Integer math in units of 10⁻¹⁰ USD.</div></div>
+    <div class="step"><b class="n">4</b><b>Log</b><div>Each request and its cost goes to a ledger, so totals across many requests add up line by line.</div></div>
+  </div>
+
+  <div class="validate">
+    <h3>5 · Check that it adds up, using only Foundry and Azure</h3>
+    <div class="vgrid">
+      <div class="v"><div class="when">Real time · preview</div><div class="what">Cost control</div><div class="how">A track-only Foundry cost control records Foundry's own cost of <b>every request</b> and a running total (Application Insights).</div></div>
+      <div class="v"><div class="when">Minutes</div><div class="what">Token usage</div><div class="how">Azure Monitor metrics on the project: uncached input, cache read, cache write and output tokens per deployment.</div></div>
+      <div class="v"><div class="when">Minutes</div><div class="what">Foundry estimated cost</div><div class="how">Azure Monitor metric <code>AgentModelEstimatedCost</code> per deployment.</div></div>
+      <div class="v"><div class="when">8–24 hours</div><div class="what">Billed cost</div><div class="how">Azure Cost Management, by meter and day. The source of record.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="figure" id="formula">
+  <h1>The per-request cost formula</h1>
+  <p class="lead">Prices are published per 1 million tokens, by model, deployment type (Global), processing tier (Standard) and context tier.</p>
+  <div class="formula">
+    cost = ( <span class="t-in">uncached_input × input_price</span><br/>
+    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+ <span class="t-cached">cached_input × cached_input_price</span><br/>
+    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+ <span class="t-cw">cache_write &nbsp;× cache_write_price</span> <span class="dim">(30-min or 12-hour TTL rate)</span><br/>
+    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+ <span class="t-out">output &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;× output_price</span> ) ÷ 1,000,000 <span class="dim">← reasoning tokens are already inside output</span>
+  </div>
+  <div class="defs">
+    <div class="in"><b>uncached_input</b> = <code>input_tokens − cached_tokens − cache_write_tokens</code></div>
+    <div class="cached"><b>cached_input</b> = <code>input_tokens_details.cached_tokens</code> (cache read, about 95% cheaper)</div>
+    <div class="cw"><b>cache_write</b> = <code>input_tokens_details.cache_write_tokens</code> (GPT-5.6 and later charge for writes)</div>
+    <div class="out"><b>output</b> = <code>output_tokens</code>, which includes <code>output_tokens_details.reasoning_tokens</code></div>
+  </div>
+  <div class="example">
+    <div>
+      <h2>Worked example: a real request to gpt-6.1-sol (first call, cache written)</h2>
+      <table>
+        <thead><tr><th>Category</th><th class="num">Tokens</th><th class="num">Price / 1M</th><th class="num">Cost (USD)</th></tr></thead>
+        <tbody>
+          <tr><td>Uncached input (3,396 − 0 − 3,393)</td><td class="num">3</td><td class="num">$2.00</td><td class="num">$0.0000060</td></tr>
+          <tr><td>Cached input</td><td class="num">0</td><td class="num">$0.10</td><td class="num">$0.0000000</td></tr>
+          <tr><td>Cache write (30-min TTL)</td><td class="num">3,393</td><td class="num">$2.50</td><td class="num">$0.0084825</td></tr>
+          <tr><td>Output (0 reasoning)</td><td class="num">71</td><td class="num">$10.00</td><td class="num">$0.0007100</td></tr>
+          <tr class="total"><td>Total</td><td class="num">3,467</td><td></td><td class="num">$0.0091985</td></tr>
+        </tbody>
+      </table>
+      <p class="note">On the next calls within the cache lifetime, those 3,393 prefix tokens are billed as cached input at $0.10 instead of $2.50 per 1M.</p>
+    </div>
+    <div>
+      <h2>List prices used (Global Standard, short context, per 1M tokens)</h2>
+      <table>
+        <thead><tr><th>Category</th><th class="num">gpt-6.1-sol</th><th class="num">gpt-6.1-terra</th></tr></thead>
+        <tbody>
+          <tr><td>Input</td><td class="num">$2.00</td><td class="num">$1.00</td></tr>
+          <tr><td>Cached input</td><td class="num">$0.10</td><td class="num">$0.05</td></tr>
+          <tr><td>Cache write (30 min)</td><td class="num">$2.50</td><td class="num">$1.25</td></tr>
+          <tr><td>Cache write (12 h)</td><td class="num">$5.00</td><td class="num">$2.50</td></tr>
+          <tr><td>Output</td><td class="num">$10.00</td><td class="num">$5.00</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Source: Azure Retail Prices API, North Central US, December 2026. Long-context rates are higher and apply to the whole request.</p>
+    </div>
+  </div>
+</section>
+
+</div>
+</body>
+</html>

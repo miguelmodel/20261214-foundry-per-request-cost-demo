@@ -1,0 +1,14 @@
+shipment_id,po_id,mode,origin,port_of_entry,carrier,etd,eta_dc,status,delay_days,notes
+SHP-5001,PO-88101,Ocean + rail,Port Klang MY,Long Beach,Oceanic Blue Lines,2026-11-10,2026-12-22,On water,4,Rolled one sailing
+SHP-5002,PO-88102,Air,Incheon KR,Dallas DFW,SkyFreight Air,2026-12-12,2026-12-16,Cleared customs,0,
+SHP-5003,PO-88110,Ocean,Yantian CN,Long Beach,Oceanic Blue Lines,2026-11-14,2026-12-24,On water,4,Long Beach berth congestion
+SHP-5004,PO-88115,Ocean + rail,Hamburg DE,Savannah,Atlantica Shipping,2026-11-18,2026-12-23,On water,1,
+SHP-5005,PO-88116,Ocean,Kaohsiung TW,Long Beach,TransPac Freight,2026-11-25,2026-12-31,On water,3,
+SHP-5006,PO-88120,Ocean,Chennai IN,Savannah,Indus Ocean,2026-12-09,2027-01-14,Departed late,29,Motor QA hold at supplier released 2026-12-08
+SHP-5007,PO-88121,Ocean,Chennai IN,Long Beach,Indus Ocean,2026-12-09,2027-01-16,Departed late,31,Same QA hold as SHP-5006
+SHP-5008,PO-88130,Rail,Toledo OH,n/a,Midwest Rail,2026-12-11,2026-12-15,In transit,0,
+SHP-5009,PO-88140,Truck,Monterrey MX,Laredo,Frontera Trucking,2026-12-13,2026-12-17,At border,0,
+SHP-5010,PO-88150,Ocean + truck,Genoa IT,Savannah,Atlantica Shipping,2026-11-20,2026-12-30,On water,1,Hazmat documents verified
+SHP-5011,PO-88160,Air,Prague CZ,Reno RNO,SkyFreight Air,2026-12-18,2026-12-22,Booked,0,
+SHP-5012,PO-88161,Ocean + rail,Bremerhaven DE,Savannah,Atlantica Shipping,2026-11-22,2026-12-24,On water,1,
+SHP-5013,PO-88170,Ocean,Hai Phong VN,Long Beach,TransPac Freight,2026-12-05,2026-12-29,On water,17,Gift boxes needed before 2026-12-20 promo shipments
