@@ -77,6 +77,8 @@ cost = ( uncached_input × input_price
 | Cache write | `input_tokens_details.cache_write_tokens` (split by `cache_write_tokens_details.ttl_30m_tokens` / `ttl_12h_tokens`) | GPT-5.6 and later charge for writing to the cache. |
 | Output | `output_tokens` | **Already includes** `output_tokens_details.reasoning_tokens`. Never add reasoning tokens again. |
 
+New to cached input, cache writes and cache TTL? See **[Prompt caching, explained simply](docs/prompt-caching-explained.md)**, with examples from this demo.
+
 **List prices used** (Global Standard, Standard processing, short context, USD per 1M tokens, from the Azure Retail Prices API for North Central US, December 2026):
 
 | Category | gpt-6.1-sol | gpt-6.1-terra |
@@ -243,7 +245,7 @@ client.responses.create(
 )
 ```
 
-The prefix must be at least 1,024 tokens to be cached.
+The prefix must be at least 1,024 tokens to be cached. For a step-by-step explanation with diagrams, see [Prompt caching, explained simply](docs/prompt-caching-explained.md).
 
 ## Deploy the demo
 
@@ -391,6 +393,7 @@ app/
   static/              index.html, app.js, styles.css (no build step)
 docs/
   diagram.html         The "How it works" page (also served at /how-it-works)
+  prompt-caching-explained.md   Cached input, cache writes, TTL and breakpoints, with examples
   images/              README images
 infra/
   main.bicep           Subscription scope: resource group + module
