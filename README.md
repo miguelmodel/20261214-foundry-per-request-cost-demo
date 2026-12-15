@@ -59,6 +59,8 @@ This is what Foundry returns in `usage` for a real request in this demo (Respons
 
 There's **no dollar amount** in the response. The app calculates it.
 
+The `usage` object comes back from the **same call that generates the answer**: one `POST` to the deployment through the Foundry project endpoint, `https://<resource>.services.ai.azure.com/api/projects/<project>/openai/v1/responses`. There's no separate usage or billing API. When the response is streamed, `usage` arrives in the last event, `response.completed`. See [Read `usage` from the response](#2-read-usage-from-the-response).
+
 ## The cost formula
 
 ![The per-request cost formula, its token categories and a worked example](docs/images/cost-formula.png)
@@ -157,6 +159,19 @@ Each meter is one price, for example `6.1-sol ShortCo Inp Std Gl 1M Tokens` = $2
 Key the table by **model, deployment type, processing tier and context tier**: Global, Data Zone, Priority, Flex and Batch rates all differ.
 
 ### 2. Read `usage` from the response
+
+`usage` is part of every response from the model. You get it from the call you already make to get the answer.
+
+The raw REST call looks like this (Entra ID token; `model` is your **deployment name**):
+
+```bash
+TOKEN=$(az account get-access-token --resource https://ai.azure.com --query accessToken -o tsv)
+curl -s https://<resource>.services.ai.azure.com/api/projects/<project>/openai/v1/responses \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"model": "gpt-6.1-terra", "input": "How many CAL-THX-200 units are on hand?"}'
+```
+
+The JSON that comes back contains the answer (`output`) and, next to it, the `usage` object shown in [How it works](#how-it-works).
 
 Non-streaming:
 
@@ -333,6 +348,8 @@ The **Foundry check** tab, and `python -m scripts.reconcile` on the command line
 | ③ | **Azure Monitor** metric `AgentModelEstimatedCost` | Foundry's estimated cost per deployment | Minutes |
 | ④ | **Azure Cost Management** (query API, filtered to the Foundry resource) | Billed cost by meter and day: the source of record | 8 to 24 hours |
 
+Where to find cost controls in the Foundry portal, how to use them from code, and whether they need Application Insights: see **[Foundry cost controls (preview), explained simply](docs/foundry-cost-controls-explained.md)**.
+
 ![Foundry check: each app request next to Foundry's own per-request cost, plus Azure Monitor and Cost Management](docs/images/app-foundry-check.png)
 
 ### Results from this deployment
@@ -394,6 +411,7 @@ app/
 docs/
   diagram.html         The "How it works" page (also served at /how-it-works)
   prompt-caching-explained.md   Cached input, cache writes, TTL and breakpoints, with examples
+  foundry-cost-controls-explained.md   Cost controls: where they are, from code, Application Insights
   images/              README images
 infra/
   main.bicep           Subscription scope: resource group + module
