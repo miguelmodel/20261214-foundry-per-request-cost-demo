@@ -21,6 +21,7 @@ There's no API Management, no gateway and no extra Azure service in the request 
 - [Design notes and limitations](#design-notes-and-limitations)
 - [Clean up](#clean-up)
 - [References](#references)
+- [License](#license)
 
 ## What the demo shows
 
@@ -458,3 +459,7 @@ This deletes the resource group and purges the soft-deleted Foundry resource so 
 - [Use the Azure OpenAI Responses API](https://learn.microsoft.com/azure/foundry/openai/how-to/responses)
 - [Region availability for Foundry Models](https://learn.microsoft.com/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure-region-availability)
 - [Azure Retail Prices REST API](https://learn.microsoft.com/rest/api/cost-management/retail-prices/azure-retail-prices) and the [Azure OpenAI pricing page](https://azure.microsoft.com/pricing/details/azure-openai/)
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
